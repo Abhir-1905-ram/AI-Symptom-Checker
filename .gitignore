@@ -1,0 +1,5 @@
+__pycache__/
+*.py[cod]
+
+# Large local raw dataset (kept outside git history)
+symptom_checker/data/Final_Augmented_dataset.csv
