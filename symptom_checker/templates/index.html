@@ -205,6 +205,7 @@
     font-size: 0.95rem;
     transition: border-color .2s, box-shadow .2s;
     outline: none;
+    appearance: textfield;
     -moz-appearance: textfield;
   }
 
@@ -953,10 +954,6 @@ function renderResults(data) {
     card.className = 'disease-card' + (i === 0 ? ' top-result' : '');
     card.style.animationDelay = `${i * 80}ms`;
 
-    const precs = r.precautions.map(p =>
-      `<div class="prec-item">${p}</div>`
-    ).join('');
-
     card.innerHTML = `
       <div class="dc-header">
         <div>
@@ -974,15 +971,6 @@ function renderResults(data) {
         <span class="meta-pill">🎯 ${r.matched_symptoms} symptom${r.matched_symptoms>1?'s':''} matched</span>
         <span class="meta-pill specialist">👨‍⚕️ ${r.specialist}</span>
       </div>
-      ${precs ? `
-        <button class="precautions-toggle" onclick="togglePrec(this)">
-          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-            <path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-          </svg>
-          Show precautions & recommendations
-        </button>
-        <div class="precautions-list">${precs}</div>
-      ` : ''}
     `;
     resultsList.appendChild(card);
 
@@ -994,15 +982,6 @@ function renderResults(data) {
       });
     });
   });
-}
-
-function togglePrec(btn) {
-  btn.classList.toggle('open');
-  const list = btn.nextElementSibling;
-  list.classList.toggle('visible');
-  btn.innerHTML = btn.classList.contains('open')
-    ? `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" style="transform:rotate(180deg)"><path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Hide precautions`
-    : `<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Show precautions & recommendations`;
 }
 
 // ─── Reset ─────────────────────────────────────────────────

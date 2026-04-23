@@ -114,6 +114,8 @@ def naive_bayes_score(symptoms: list[str], age_group: str) -> list[dict]:
     high_risk_diseases = set(AGE_RISK.get(age_group, []))
     scores = {}
 
+    min_match_prob = 0.25 if len(symptoms) == 1 else 0.15
+
     for disease, profile in DISEASE_PROFILES.items():
         sym_probs = profile["symptoms"]
         if not sym_probs:
@@ -124,7 +126,7 @@ def naive_bayes_score(symptoms: list[str], age_group: str) -> list[dict]:
         for sym in symptoms:
             p = sym_probs.get(sym, 0.01)   # Laplace smoothing
             log_score += math.log(p + 1e-9)
-            if p > 0.15:
+            if p > min_match_prob:
                 matched += 1
 
         if matched == 0:
@@ -138,14 +140,14 @@ def naive_bayes_score(symptoms: list[str], age_group: str) -> list[dict]:
     if not scores:
         return []
 
-    # Normalise to probabilities
-    max_score = max(v[0] for v in scores.values())
-    if max_score == 0:
+    ranked = sorted(scores.items(), key=lambda x: (-x[1][1], -x[1][0], x[0]))[:10]
+    total_raw = sum(raw for _, (raw, _) in ranked)
+    if total_raw == 0:
         return []
 
     results = []
-    for disease, (raw, matched) in sorted(scores.items(), key=lambda x: -x[1][0])[:10]:
-        pct = round((raw / max_score) * 100, 1)
+    for disease, (raw, matched) in ranked:
+        pct = round((raw / total_raw) * 100, 1)
         specialist = resolve_specialist(disease, symptoms)
         prec_key = disease.lower()
         precautions = PRECAUTIONS.get(prec_key, ["Consult a doctor", "Rest and hydrate", "Monitor symptoms"])

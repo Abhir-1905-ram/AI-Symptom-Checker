@@ -38,6 +38,7 @@ def symptom_severity_score(symptoms):
 def naive_bayes_score(symptoms, age_group):
     high_risk = set(AGE_RISK.get(age_group, []))
     scores = {}
+    min_match_prob = 0.25 if len(symptoms) == 1 else 0.15
     for disease, profile in DISEASE_PROFILES.items():
         sym_probs = profile["symptoms"]
         if not sym_probs:
@@ -47,7 +48,7 @@ def naive_bayes_score(symptoms, age_group):
         for sym in symptoms:
             p = sym_probs.get(sym, 0.01)
             log_score += math.log(p + 1e-9)
-            if p > 0.15:
+            if p > min_match_prob:
                 matched += 1
         if matched == 0:
             continue
@@ -58,10 +59,13 @@ def naive_bayes_score(symptoms, age_group):
     if not scores:
         return []
 
-    max_score = max(v[0] for v in scores.values())
+    ranked = sorted(scores.items(), key=lambda x: (-x[1][1], -x[1][0], x[0]))[:10]
+    total_raw = sum(raw for _, (raw, _) in ranked)
+    if total_raw == 0:
+        return []
     results = []
-    for disease, (raw, matched) in sorted(scores.items(), key=lambda x: -x[1][0])[:10]:
-        pct = round((raw / max_score) * 100, 1)
+    for disease, (raw, matched) in ranked:
+        pct = round((raw / total_raw) * 100, 1)
         specialist = ALL_SPECIALISTS.get(disease, "General Physician")
         precautions = PRECAUTIONS.get(disease.lower(), ["Consult a doctor"])
         results.append({
@@ -143,7 +147,7 @@ r = naive_bayes_score(["cough", "wheezing", "shortness of breath", "chest tightn
 assert_true(len(r) > 0,               "Returns results")
 top_diseases = [x["disease_key"] for x in r]
 assert_true(any("asthma" in d for d in top_diseases), f"Asthma in top results: {top_diseases}")
-assert_true(r[0]["probability"] == 100.0, "Top result has 100% relative probability")
+assert_true(0 < r[0]["probability"] <= 100.0, f"Top result probability looks valid: {r[0]['probability']}")
 
 # 6. Inference: anxiety (teen)
 print("\n[6] Anxiety Symptoms (teen 16)")
